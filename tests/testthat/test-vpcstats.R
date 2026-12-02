@@ -96,3 +96,20 @@ test_that("predcorrect.tidyvpcobj with variance correction", {
   vpcobj_pb <- binning(vpcobj_p, bin = x)
   expect_equal(vpcobj_bp$sim$ypcvc, vpcobj_pb$sim$ypcvc)
 })
+
+test_that("predcorrect.tidyvpcobj variance correction scales the prediction-corrected value", {
+  set.seed(1)
+  obs <- data.frame(x = rep(1:2, 6), pred = rep(c(1, 10), each = 6) * rep(c(1, 0.8), 6))
+  obs$y <- obs$pred * exp(stats::rnorm(nrow(obs), 0, 0.3))
+  sim <- data.frame(x = rep(obs$x, 20), y = rep(obs$pred, 20) * exp(stats::rnorm(nrow(obs) * 20, 0, 0.3)))
+  vpc <- observed(obs, x = x, yobs = y)
+  vpc <- simulated(vpc, sim, ysim = y)
+  vpc <- binning(vpc, bin = x)
+  vpc <- predcorrect(vpc, pred = pred, varcorr = TRUE)
+
+  mpred <- stats::ave(obs$pred, obs$x, FUN = stats::median)
+  ypc <- mpred / obs$pred * obs$y
+  sdi <- apply(matrix(vpc$sim$ypc, nrow = nrow(obs)), 1, stats::sd)
+  expected <- mpred + (ypc - mpred) * stats::ave(sdi, obs$x, FUN = stats::median) / sdi
+  expect_equal(vpc$obs$ypcvc, expected)
+})
