@@ -1,6 +1,9 @@
-# tidyvpc 1.6.1
+# tidyvpc 1.6.2
 * Fixed `predcorrect(..., varcorr = TRUE)` to apply variability correction to the prediction-corrected value (`ypc`) rather than the uncorrected dependent variable (`y`), matching Bergstrand et al. (2011) and PsN ([#75](https://github.com/certara/tidyvpc/issues/75), [#76](https://github.com/certara/tidyvpc/pull/76), thanks `@SAUMYARSH`).
 * Hardened `predcorrect(..., varcorr = TRUE)` edge cases: guarded against division by zero when `ypcsdij == 0` (e.g., pre-dose `PRED == 0` or zero-SD bins) so `ypcvc` preserves `ypc` instead of producing `NaN`/`±Inf`, added a warning and fallback to `ypc` when fewer than 2 simulation replicates are supplied, passed `na.rm = TRUE` when computing bin medians and replicate SDs, updated `nopredcorrect()` to reset `varcorr = FALSE`, and added `"ypcvc"` to `stratify()` reserved names ([#77](https://github.com/certara/tidyvpc/issues/77), [#78](https://github.com/certara/tidyvpc/pull/78)).
+
+# tidyvpc 1.6.1
+* Released to the Certara JFrog repository only (not a CRAN release).
 * Added Model Context Protocol (MCP) tools, session management, and knowledge base assets (`inst/mcp/kb/`) for `Certara.R` MCP host integration, including `PRED` join / `predcorrect` support, table sorting, and multi-`ObsName` warnings in MCP VPC loaders ([#73](https://github.com/certara/tidyvpc/pull/73), [#74](https://github.com/certara/tidyvpc/pull/74)).
 
 # tidyvpc 1.6.0
