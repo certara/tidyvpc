@@ -744,8 +744,8 @@ get_predcorrect <- function(o, stratbin, pred, log, varcorr) {
       data.table(ypc = o$sim$ypc, ij = row.names(o$obs))[, .(ypcsdij = stats::sd(ypc)), by = ij]$ypcsdij
     mypcsdij <-
       data.table(stratbin, ypcsdij)[, mypcsdij := median(ypcsdij), by = stratbin]$mypcsdij
-    o$obs[, ypcvc := mpred + (y - mpred) * mypcsdij / ypcsdij]
-    o$sim[, ypcvc := mpred + (y - mpred) * mypcsdij / ypcsdij]
+    o$obs[, ypcvc := mpred + (ypc - mpred) * mypcsdij / ypcsdij]
+    o$sim[, ypcvc := mpred + (ypc - mpred) * mypcsdij / ypcsdij]
   }
   
   o
