@@ -1,3 +1,11 @@
+# tidyvpc 1.6.2
+* Fixed `predcorrect(..., varcorr = TRUE)` to apply variability correction to the prediction-corrected value (`ypc`) rather than the uncorrected dependent variable (`y`), matching Bergstrand et al. (2011) and PsN ([#75](https://github.com/certara/tidyvpc/issues/75), [#76](https://github.com/certara/tidyvpc/pull/76), thanks `@SAUMYARSH`).
+* Hardened `predcorrect(..., varcorr = TRUE)` edge cases: guarded against division by zero when `ypcsdij == 0` (e.g., pre-dose `PRED == 0` or zero-SD bins) so `ypcvc` preserves `ypc` instead of producing `NaN`/`±Inf`, added a warning and fallback to `ypc` when fewer than 2 simulation replicates are supplied, passed `na.rm = TRUE` when computing bin medians and replicate SDs, updated `nopredcorrect()` to reset `varcorr = FALSE`, and added `"ypcvc"` to `stratify()` reserved names ([#77](https://github.com/certara/tidyvpc/issues/77), [#78](https://github.com/certara/tidyvpc/pull/78)).
+
+# tidyvpc 1.6.1
+* Released to the Certara JFrog repository only (not a CRAN release).
+* Added Model Context Protocol (MCP) tools, session management, and knowledge base assets (`inst/mcp/kb/`) for `Certara.R` MCP host integration, including `PRED` join / `predcorrect` support, table sorting, and multi-`ObsName` warnings in MCP VPC loaders ([#73](https://github.com/certara/tidyvpc/pull/73), [#74](https://github.com/certara/tidyvpc/pull/74)).
+
 # tidyvpc 1.6.0
 * New `qpcstats()` function computes a Quantitative Predictive Check (QPC) score for continuous VPCs, including a composite `qpc_score` (lower is better) plus component penalties for coverage, MAE, drift, sharpness, and the Winkler interval score. Works with `binless()` and `binning()`, with stratification, prediction correction, and censoring. New vignette `tidyvpc_qpc` documents usage [#66](https://github.com/certara/tidyvpc/pull/66).
 * Added support for non-replicate simulated data. `simulated()` gains `xsim` and `repl` arguments, `stratify()` gains a `data.sim` argument, and `binning()`/`binless()` propagate observed-data bins and strata to the simulated data when sim is not a replicate of obs [#63](https://github.com/certara/tidyvpc/pull/63).

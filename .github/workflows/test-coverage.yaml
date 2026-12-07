@@ -26,5 +26,7 @@ jobs:
           needs: coverage
 
       - name: Test coverage
-        run: covr::codecov(quiet = FALSE, line_exclusions = "R/plot.R")
+        run: |
+          cov <- covr::package_coverage(quiet = FALSE, line_exclusions = "R/plot.R")
+          print(cov)
         shell: Rscript {0}

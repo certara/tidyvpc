@@ -348,7 +348,7 @@ stratify.tidyvpcobj <- function(o, formula, data=o$data, data.sim = NULL, ...) {
     strat <- as.data.table(model.frame(formula, data))
   }
 
-  reserved.names <- c("x", "y", "ypc", "pred", "blq", "lloq", "repl", "bin", "xbin", "qname", "lo", "md", "hi",
+  reserved.names <- c("x", "y", "ypc", "ypcvc", "pred", "blq", "lloq", "repl", "bin", "xbin", "qname", "lo", "md", "hi",
                       "nobs", "xmedian", "xmean", "xmin", "xmax", "xmid", "xleft", "xright", "xcenter")
   if (any(names(strat) %in% reserved.names)) {
     stop(paste0("The names of used for stratification must not include: ",
@@ -729,7 +729,7 @@ get_predcorrect <- function(o, stratbin, pred, log, varcorr) {
   ypcvc <- ypc <- y <- ij <- NULL
   . <- list
   mpred <-
-    data.table(stratbin, pred)[, mpred := median(pred), by = stratbin]$mpred
+    data.table(stratbin, pred)[, mpred := stats::median(pred, na.rm = TRUE), by = stratbin]$mpred
   
   if (log) {
     o$obs[, ypc := (mpred - pred) + y]
@@ -740,12 +740,27 @@ get_predcorrect <- function(o, stratbin, pred, log, varcorr) {
   }
   
   if (varcorr) {
-    ypcsdij <-
-      data.table(ypc = o$sim$ypc, ij = row.names(o$obs))[, .(ypcsdij = stats::sd(ypc)), by = ij]$ypcsdij
-    mypcsdij <-
-      data.table(stratbin, ypcsdij)[, mypcsdij := median(ypcsdij), by = stratbin]$mypcsdij
-    o$obs[, ypcvc := mpred + (ypc - mpred) * mypcsdij / ypcsdij]
-    o$sim[, ypcvc := mpred + (ypc - mpred) * mypcsdij / ypcsdij]
+    nrep <- nrow(o$sim) / nrow(o$obs)
+    if (nrep < 2) {
+      warning("Variability correction requires at least 2 simulation replicates; returning prediction-corrected values without variability correction.")
+      o$obs[, ypcvc := ypc]
+      o$sim[, ypcvc := ypc]
+    } else {
+      ypcsdij <-
+        data.table(ypc = o$sim$ypc, ij = seq_len(nrow(o$obs)))[, .(ypcsdij = stats::sd(ypc, na.rm = TRUE)), by = ij]$ypcsdij
+      mypcsdij <-
+        data.table(stratbin, ypcsdij)[, mypcsdij := stats::median(ypcsdij, na.rm = TRUE), by = stratbin]$mypcsdij
+      unscaled <- is.na(ypcsdij) | ypcsdij == 0 | is.na(mypcsdij)
+      if (any(unscaled)) {
+        warning(sprintf(
+          "Variability correction could not be applied to %d observation(s) with zero or NA simulated SD; retaining prediction-corrected values without variability scaling.",
+          sum(unscaled)
+        ))
+      }
+      vscale <- ifelse(unscaled, 1, mypcsdij / ypcsdij)
+      o$obs[, ypcvc := mpred + (ypc - mpred) * vscale]
+      o$sim[, ypcvc := mpred + (ypc - mpred) * vscale]
+    }
   }
   
   o
@@ -763,7 +778,7 @@ nopredcorrect <- function(o, ...) UseMethod("nopredcorrect")
 #' @rdname nopredcorrect
 #' @export
 nopredcorrect.tidyvpcobj <- function(o, ...) {
-  update(o, predcor = FALSE)
+  update(o, predcor = FALSE, varcorr = FALSE)
 }
 
 #' @export
