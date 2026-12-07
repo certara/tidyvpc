@@ -750,7 +750,14 @@ get_predcorrect <- function(o, stratbin, pred, log, varcorr) {
         data.table(ypc = o$sim$ypc, ij = seq_len(nrow(o$obs)))[, .(ypcsdij = stats::sd(ypc, na.rm = TRUE)), by = ij]$ypcsdij
       mypcsdij <-
         data.table(stratbin, ypcsdij)[, mypcsdij := stats::median(ypcsdij, na.rm = TRUE), by = stratbin]$mypcsdij
-      vscale <- ifelse(is.na(ypcsdij) | ypcsdij == 0 | is.na(mypcsdij), 1, mypcsdij / ypcsdij)
+      unscaled <- is.na(ypcsdij) | ypcsdij == 0 | is.na(mypcsdij)
+      if (any(unscaled)) {
+        warning(sprintf(
+          "Variability correction could not be applied to %d observation(s) with zero or NA simulated SD; retaining prediction-corrected values without variability scaling.",
+          sum(unscaled)
+        ))
+      }
+      vscale <- ifelse(unscaled, 1, mypcsdij / ypcsdij)
       o$obs[, ypcvc := mpred + (ypc - mpred) * vscale]
       o$sim[, ypcvc := mpred + (ypc - mpred) * vscale]
     }

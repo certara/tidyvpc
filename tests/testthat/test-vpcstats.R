@@ -96,9 +96,15 @@ test_that("predcorrect.tidyvpcobj with variance correction", {
       ysim = y
     )
   vpcobj_b <- binning(vpcobj_s, bin = x)
-  vpcobj_bp <- predcorrect(vpcobj_b, pred = pred, varcorr = TRUE)
+  expect_warning(
+    vpcobj_bp <- predcorrect(vpcobj_b, pred = pred, varcorr = TRUE),
+    regexp = "1 observation\\(s\\) with zero or NA simulated SD"
+  )
   vpcobj_p <- predcorrect(vpcobj_s, pred = pred, varcorr = TRUE)
-  vpcobj_pb <- binning(vpcobj_p, bin = x)
+  expect_warning(
+    vpcobj_pb <- binning(vpcobj_p, bin = x),
+    regexp = "1 observation\\(s\\) with zero or NA simulated SD"
+  )
   expect_equal(vpcobj_bp$sim$ypcvc, vpcobj_pb$sim$ypcvc)
   expect_true(all(is.finite(vpcobj_bp$obs$ypcvc)))
   expect_true(all(is.finite(vpcobj_bp$sim$ypcvc)))
@@ -134,7 +140,10 @@ test_that("predcorrect.tidyvpcobj variance correction handles zero-SD and pre-do
   vpc <- observed(obs, x = x, yobs = y)
   vpc <- simulated(vpc, sim, ysim = y)
   vpc <- binning(vpc, bin = x)
-  vpc <- predcorrect(vpc, pred = pred, varcorr = TRUE)
+  expect_warning(
+    vpc <- predcorrect(vpc, pred = pred, varcorr = TRUE),
+    regexp = "2 observation\\(s\\) with zero or NA simulated SD"
+  )
   vpc <- vpcstats(vpc)
 
   expect_equal(vpc$obs$ypcvc[1:2], c(0, 0))
