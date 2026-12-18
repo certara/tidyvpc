@@ -251,6 +251,10 @@ binlessfit <- function(o, conf.level = .95, llam.quant = NULL, span = NULL, ...)
   }
 
   if (is.null(o$strat)) {
+    # The fitters add quantile columns by reference. Reusing them would select
+    # the previous fit when the same quantile names occur again.
+    obs <- copy(obs)
+    sim <- copy(sim)
     if (isTRUE(o$loess.ypc)) {
       rqss.obs.fits <- .fitobs(obs, llam.qpred, qpred, l.ypc = TRUE)
       if(isTRUE(o$predcor.log)) {
@@ -289,8 +293,7 @@ binlessfit <- function(o, conf.level = .95, llam.quant = NULL, span = NULL, ...)
 
   obs.fits <- o$rqss.obs.fits
   sim.fits <- o$rqss.sim.fits
-  obs      <- copy(o$obs)
-  sim      <- copy(o$sim)
+  obs      <- o$obs
   predcor  <- o$predcor
   xbinless <- o$obs$x
 
@@ -355,6 +358,9 @@ binlessfit <- function(o, conf.level = .95, llam.quant = NULL, span = NULL, ...)
   pctblq <- pctalq <- NULL
   
   if (length(censor_vars) > 0) {
+    # Censoring sorts and annotates the working tables by reference.
+    obs <- copy(obs)
+    sim <- copy(o$sim)
     for (i in seq_along(censor_vars)) {
       censor_var <- censor_vars[[i]]
       censor_var_name <- names(censor_vars)[[i]]
