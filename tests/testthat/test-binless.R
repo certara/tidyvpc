@@ -139,6 +139,26 @@ test_that("cont vpc binless censoring vpcstats are correct", {
   expect_true(any(is.na(vpc$stats$y)) && !is.null(vpc$stats$GENDER))
 })
 
+test_that("binless censoring vpcstats keeps the row order of the input data", {
+  skip_on_cran()
+  obs_data <- obs_data[MDV == 0]
+  sim_data <- sim_data[MDV == 0 & REP <= 20]
+
+  vpc <- observed(obs_data, x = TIME, y = DV)
+  vpc <- simulated(vpc, sim_data, y = DV)
+  vpc <- censoring(vpc, blq = (DV < 25), lloq = 25)
+  obs_x <- copy(vpc$obs$x)
+  sim_x <- copy(vpc$sim$x)
+
+  binless_vpc <- suppressWarnings(vpcstats(binless(vpc)))
+  expect_identical(vpc$obs$x, obs_x)
+  expect_identical(vpc$sim$x, sim_x)
+
+  binned <- vpcstats(binning(vpc, bin = NTIME))
+  fresh <- vpcstats(binning(censoring(simulated(observed(obs_data, x = TIME, y = DV), sim_data, y = DV), blq = (DV < 25), lloq = 25), bin = NTIME))
+  expect_equal(binned$stats, fresh$stats)
+})
+
 test_that("cat vpc binless vpcstats are correct", {
   skip_on_cran()
   obs_cat_data <- tidyvpc::obs_cat_data

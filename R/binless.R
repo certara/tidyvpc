@@ -289,8 +289,8 @@ binlessfit <- function(o, conf.level = .95, llam.quant = NULL, span = NULL, ...)
 
   obs.fits <- o$rqss.obs.fits
   sim.fits <- o$rqss.sim.fits
-  obs      <- o$obs
-  sim      <- o$sim
+  obs      <- copy(o$obs)
+  sim      <- copy(o$sim)
   predcor  <- o$predcor
   xbinless <- o$obs$x
 
