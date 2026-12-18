@@ -1,4 +1,6 @@
 # tidyvpc 1.6.2
+* Fixed `vpcstats()` for censored binless VPCs so that reusing the input for `binning()` preserves the original row order and bin assignments ([#79](https://github.com/certara/tidyvpc/issues/79), [#80](https://github.com/certara/tidyvpc/pull/80), thanks `@SAUMYARSH`).
+* Fixed repeated continuous `binless()` fits on the same input returning stale observed and simulated quantiles after changing `lambda`.
 * Fixed `predcorrect(..., varcorr = TRUE)` to apply variability correction to the prediction-corrected value (`ypc`) rather than the uncorrected dependent variable (`y`), matching Bergstrand et al. (2011) and PsN ([#75](https://github.com/certara/tidyvpc/issues/75), [#76](https://github.com/certara/tidyvpc/pull/76), thanks `@SAUMYARSH`).
 * Hardened `predcorrect(..., varcorr = TRUE)` edge cases: guarded against division by zero when `ypcsdij == 0` (e.g., pre-dose `PRED == 0` or zero-SD bins) so `ypcvc` preserves `ypc` instead of producing `NaN`/`±Inf`, added a warning and fallback to `ypc` when fewer than 2 simulation replicates are supplied, passed `na.rm = TRUE` when computing bin medians and replicate SDs, updated `nopredcorrect()` to reset `varcorr = FALSE`, and added `"ypcvc"` to `stratify()` reserved names ([#77](https://github.com/certara/tidyvpc/issues/77), [#78](https://github.com/certara/tidyvpc/pull/78)).
 
