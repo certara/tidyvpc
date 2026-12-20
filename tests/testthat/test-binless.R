@@ -159,6 +159,28 @@ test_that("binless censoring vpcstats keeps the row order of the input data", {
   expect_equal(binned$stats, fresh$stats)
 })
 
+test_that("binless stratified censoring uses the lloq of each stratum", {
+  skip_on_cran()
+  obs_data <- obs_data[MDV == 0]
+  obs_data$LLOQ <- ifelse(obs_data$STUDY == "Study A", 50, 25)
+  sim_data <- sim_data[MDV == 0 & REP <= 10]
+  sim_study <- rep(obs_data$STUDY, 10)
+
+  vpc <- observed(obs_data, x = TIME, y = DV)
+  vpc <- simulated(vpc, sim_data, y = DV)
+  vpc <- censoring(vpc, blq = (DV < LLOQ), lloq = LLOQ)
+  vpc <- stratify(vpc, ~ STUDY)
+  vpc <- suppressWarnings(vpcstats(binless(vpc)))
+
+  for (study in c("Study A", "Study B")) {
+    alone <- observed(obs_data[STUDY == study], x = TIME, y = DV)
+    alone <- simulated(alone, sim_data[sim_study == study], y = DV)
+    alone <- censoring(alone, blq = (DV < LLOQ), lloq = LLOQ)
+    alone <- suppressWarnings(vpcstats(binless(alone)))
+    expect_equal(vpc$pctblq[STUDY == study, .(x, y, lo, md, hi)], alone$pctblq[, .(x, y, lo, md, hi)], ignore_attr = TRUE)
+  }
+})
+
 test_that("cat vpc binless vpcstats are correct", {
   skip_on_cran()
   obs_cat_data <- tidyvpc::obs_cat_data
