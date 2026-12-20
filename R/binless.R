@@ -416,7 +416,7 @@ binlessfit <- function(o, conf.level = .95, llam.quant = NULL, span = NULL, ...)
       strat.split <- strat.split[lapply(strat.split,NROW)>0]
       x.strat <- c("x", names(strat))
       
-      sim[, (censor_var_name ) := rep(obs[[censor_var_name]], len=.N), by = names(strat)]
+      sim[, (censor_var_name) := rep(obs[[censor_var_name]], len=.N)]
       if (censor_var == "blq") {
         sim[, blq := (y < lloq)]
       } else {
